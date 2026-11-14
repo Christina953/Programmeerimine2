@@ -1,11 +1,7 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
-using KooliProjekt.Application.Features.Users;
-using KooliProjekt.Application.Infrastructure.Paging;
-using KooliProjekt.Application.Infrastructure.Results;
+﻿using KooliProjekt.Application.Features.Users;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace KooliProjekt.WebAPI.Controllers
 {
@@ -42,6 +38,21 @@ namespace KooliProjekt.WebAPI.Controllers
             var query = new GetUserQuery { Id = id };
 
             var result = await _mediator.Send(query);
+
+            return Result(result);
+        }
+
+        [HttpPost("Save")]
+        public async Task<IActionResult> Save([FromBody] SaveUserCommand command)
+        {
+            var result = await _mediator.Send(command);
+            return Result(result);
+        }
+
+        [HttpDelete("Delete")]
+        public async Task<IActionResult> Delete([FromBody] DeleteUserCommand command)
+        {
+            var result = await _mediator.Send(command);
 
             return Result(result);
         }

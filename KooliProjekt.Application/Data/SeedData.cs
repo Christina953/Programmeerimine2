@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using KooliProjekt.Application.Infrastructure.Security;
 
 namespace KooliProjekt.Application.Data
 {
@@ -166,7 +167,7 @@ namespace KooliProjekt.Application.Data
                     Email = email,
                     Address = $"{address.Street} {Rnd.Next(1, 120)}-{Rnd.Next(1, 60)}, {address.City}",
                     PhoneNumber = $"+372 5{Rnd.Next(100, 1000)} {Rnd.Next(1000, 10000)}",
-                    PasswordHash = HashPassword("Parool123!", email),
+                    PasswordHash = PasswordHelper.HashPassword("Parool123!", email),
                     IsAdmin = isAdmin
                 });
             }
@@ -177,10 +178,6 @@ namespace KooliProjekt.Application.Data
            s.ToLowerInvariant()
             .Replace("ä", "a").Replace("ö", "o").Replace("ü", "u")
             .Replace("õ", "o").Replace("š", "s").Replace("ž", "z");
-
-        // Näidisräsi (SHA-256).
-        private static string HashPassword(string password, string salt) =>
-            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(password + salt)));
 
         // ---------------------------------------------------------------
         // BRONEERINGUD (35), ARVED (35), ARVEREAD (35)
