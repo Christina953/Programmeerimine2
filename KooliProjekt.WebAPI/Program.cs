@@ -1,6 +1,7 @@
 using FluentValidation;
 using KooliProjekt.Application.Behaviors;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Infrastructure.Files;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -39,6 +40,9 @@ namespace KooliProjekt.WebAPI
                 config.AddOpenBehavior(typeof(TransactionalBehavior<,>));
             });
 
+            var filesRoot = builder.Configuration["FilesRoot"];
+            var fileClient = new LocalFileClient(filesRoot);
+            builder.Services.AddSingleton<IFileClient>(fileClient);
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
