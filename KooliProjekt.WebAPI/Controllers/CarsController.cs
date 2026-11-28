@@ -5,6 +5,7 @@ using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -80,6 +81,44 @@ namespace KooliProjekt.WebAPI.Controllers
             command.FileName = fileName;
             command.InputStream = inputStream;
 
+            var result = await _mediator.Send(command);
+
+            return Result(result);
+        }
+
+        [HttpGet("ListFiles")]
+        public async Task<IActionResult> ListFiles(int id)
+        {
+            var query = new ListFilesQuery { CarId = id };
+            var result = await _mediator.Send(query);
+
+            return Result(result);
+        }
+
+        [HttpGet("GetFile")]
+        public async Task<IActionResult> GetFile(int id, string fileName)
+        {
+            var query = new GetFileCommand { CarId = id, FileName = fileName };
+            var result = await _mediator.Send(query);
+
+            if (result.Value == null)
+            {
+                return NotFound();
+            }
+
+            var contentTypeProvider = new FileExtensionContentTypeProvider();
+            if (!contentTypeProvider.TryGetContentType(fileName, out var contentType))
+            {
+                contentType = "application/octet-stream";
+            }
+
+            return File(result.Value, contentType);
+        }
+        
+        [HttpDelete("DeleteFile")]
+        public async Task<IActionResult> DeleteFile(int id, string fileName)
+        {
+            var command = new DeleteFileCommand { CarId = id, FileName = fileName };
             var result = await _mediator.Send(command);
 
             return Result(result);
