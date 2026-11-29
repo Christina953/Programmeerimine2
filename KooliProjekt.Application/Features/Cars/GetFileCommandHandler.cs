@@ -24,12 +24,6 @@ namespace KooliProjekt.Application.Features.Cars
         public async Task<OperationResult<Stream>> Handle(GetFileCommand request, CancellationToken cancellationToken)
         {
             var result = new OperationResult<Stream>();
-            var carExists = await _dbContext.Cars
-                .AnyAsync(car => car.Id == request.CarId);
-            if (!carExists)
-            {
-                return result;
-            }
 
             var fileStore = Path.Combine(FileStore.Cars, request.CarId.ToString());
 

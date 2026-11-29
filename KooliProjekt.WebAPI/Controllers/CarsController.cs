@@ -101,6 +101,11 @@ namespace KooliProjekt.WebAPI.Controllers
             var query = new GetFileCommand { CarId = id, FileName = fileName };
             var result = await _mediator.Send(query);
 
+            if (result.HasErrors)
+            {
+                return Result(result);
+            }
+
             if (result.Value == null)
             {
                 return NotFound();
@@ -114,7 +119,7 @@ namespace KooliProjekt.WebAPI.Controllers
 
             return File(result.Value, contentType);
         }
-        
+
         [HttpDelete("DeleteFile")]
         public async Task<IActionResult> DeleteFile(int id, string fileName)
         {

@@ -19,12 +19,6 @@ namespace KooliProjekt.Application.Features.Cars
         public async Task<OperationResult> Handle(SaveCarCommand request, CancellationToken cancellationToken)
         {
             var result = new OperationResult();
-            var carTypeExists = await _dbContext.CarTypes
-                .AnyAsync(carType => carType.Id == request.CarTypeId);
-            if (!carTypeExists)
-            {
-                return result.AddPropertyError("CarTypeId", "Cannot find car type with ID " + request.CarTypeId);
-            }
             var car = new Car();
 
             if (request.Id == 0)
