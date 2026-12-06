@@ -24,21 +24,9 @@ namespace KooliProjekt.Application.Features.InvoiceLines
 
             var invoiceLine = await _dbContext.InvoiceLines
                 .FindAsync(new object[] { request.Id }, cancellationToken);
-            if (invoiceLine == null)
-            {
-                return result.AddError("Cannot find invoice line with ID " + request.Id);
-            }
 
             var invoice = await _dbContext.Invoices
                 .FindAsync(new object[] { invoiceLine.InvoiceId }, cancellationToken);
-            if (invoice == null)
-            {
-                return result.AddError("Cannot find invoice with ID " + invoiceLine.InvoiceId);
-            }
-            if (invoice.PaidAt != null)
-            {
-                return result.AddError("Cannot delete lines of a paid invoice.");
-            }
 
             await _dbContext.InvoiceLines
                 .Where(line => line.Id == request.Id)

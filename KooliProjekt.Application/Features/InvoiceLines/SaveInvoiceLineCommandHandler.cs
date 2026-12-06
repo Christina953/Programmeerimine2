@@ -22,23 +22,6 @@ namespace KooliProjekt.Application.Features.InvoiceLines
 
             var invoice = await _dbContext.Invoices
                 .FindAsync(new object[] { request.InvoiceId }, cancellationToken);
-            if (invoice == null)
-            {
-                return result.AddPropertyError("InvoiceId", "Cannot find invoice with ID " + request.InvoiceId);
-            }
-            if (invoice.PaidAt != null)
-            {
-                return result.AddError("Cannot change lines of a paid invoice.");
-            }
-            if (request.BookingId != null)
-            {
-                var bookingExists = await _dbContext.Bookings
-                    .AnyAsync(booking => booking.Id == request.BookingId, cancellationToken);
-                if (!bookingExists)
-                {
-                    return result.AddPropertyError("BookingId", "Cannot find booking with ID " + request.BookingId);
-                }
-            }
 
             var invoiceLine = new InvoiceLine();
             if (request.Id == 0)

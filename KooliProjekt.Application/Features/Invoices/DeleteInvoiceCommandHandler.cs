@@ -20,14 +20,6 @@ namespace KooliProjekt.Application.Features.Invoices
         public async Task<OperationResult> Handle(DeleteInvoiceCommand request, CancellationToken cancellationToken)
         {
             var result = new OperationResult();
-            var invoiceIsPaid = await _dbContext.Invoices
-                .AnyAsync(invoice => invoice.Id == request.Id && invoice.PaidAt != null, cancellationToken);
-
-            if (invoiceIsPaid)
-            {
-                result.AddError("Cannot delete invoice that has been paid.");
-                return result;
-            }
 
             await _dbContext.InvoiceLines
                 .Where(invoiceLine => invoiceLine.InvoiceId == request.Id)

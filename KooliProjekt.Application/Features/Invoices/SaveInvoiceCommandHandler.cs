@@ -20,18 +20,7 @@ namespace KooliProjekt.Application.Features.Invoices
         public async Task<OperationResult> Handle(SaveInvoiceCommand request, CancellationToken cancellationToken)
         {
             var result = new OperationResult();
-            var userExists = await _dbContext.Users
-                .AnyAsync(user => user.Id == request.UserId);
-            if (!userExists)
-            {
-                return result.AddPropertyError("UserId", "Cannot find user with ID " + request.UserId);
-            }
-            var invoiceNumberTaken = await _dbContext.Invoices
-                .AnyAsync(invoice => invoice.InvoiceNumber == request.InvoiceNumber && invoice.Id != request.Id, cancellationToken);
-            if (invoiceNumberTaken)
-            {
-                return result.AddPropertyError("InvoiceNumber", "Invoice number " + request.InvoiceNumber + " is already in use.");
-            }
+       
             var invoice = new Invoice();
             if (request.Id == 0)
             {

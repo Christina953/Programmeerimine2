@@ -18,18 +18,6 @@ namespace KooliProjekt.Application.Features.Users
         public async Task<OperationResult> Handle(SaveUserCommand request, CancellationToken cancellationToken)
         {
             var result = new OperationResult();
-            var emailTaken = await _dbContext.Users
-                .AnyAsync(user => user.Email == request.Email && user.Id != request.Id, cancellationToken);
-            if (emailTaken)
-            {
-                result.AddPropertyError("Email", "Email is already in use.");
-                return result;
-            }
-
-            if (request.Id == 0 && string.IsNullOrWhiteSpace(request.Password))
-            {
-                return result.AddPropertyError("Password", "Password is mandatory for a new user");
-            }
 
             var user = new User();
             if (request.Id == 0)
