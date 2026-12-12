@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace KooliProjekt.WebAPI.Controllers
 {
-    public class InvoicesController : ApiControllerBase
+    public class InvoicesController : AdminApiControllerBase
     {
         private readonly IMediator _mediator;
 

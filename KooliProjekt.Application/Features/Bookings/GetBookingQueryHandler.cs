@@ -28,6 +28,7 @@ namespace KooliProjekt.Application.Features.Bookings
                 .Select(booking => new BookingDto
                 {
                     Id = booking.Id,
+                    CarId = booking.CarId,
                     CarBrand = booking.Car.Brand,
                     CarModel = booking.Car.Model,
                     CarRegNumber = booking.Car.RegNumber,
@@ -35,6 +36,14 @@ namespace KooliProjekt.Application.Features.Bookings
                     EndTime = booking.EndTime,
                     StartKilometers = booking.StartKilometers,
                     EndKilometers = booking.EndKilometers,
+                    TotalAmount = _dbContext.Invoices
+                        .Where(invoice => invoice.InvoiceLines.Any(line => line.BookingId == booking.Id))
+                        .Select(invoice => (decimal?)invoice.GrandTotal)
+                        .FirstOrDefault(),
+                    PaidAt = _dbContext.Invoices
+                        .Where(invoice => invoice.InvoiceLines.Any(line => line.BookingId == booking.Id))
+                        .Select(invoice => invoice.PaidAt)
+                        .FirstOrDefault()
                 })           
                 .FirstOrDefaultAsync(cancellationToken);
 

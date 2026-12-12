@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KooliProjekt.WebAPI.Controllers
 {
-    public class CarTypesController : ApiControllerBase
+    public class CarTypesController : AdminApiControllerBase
     {
         private readonly IMediator _mediator;
 
