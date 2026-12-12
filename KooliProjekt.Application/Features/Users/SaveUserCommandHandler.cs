@@ -1,6 +1,6 @@
 ﻿using KooliProjekt.Application.Data;
 using KooliProjekt.Application.Infrastructure.Results;
-using KooliProjekt.Application.Infrastructure.Security;
+using KooliProjekt.Application.Authentication;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Threading;
@@ -32,12 +32,13 @@ namespace KooliProjekt.Application.Features.Users
             user.FirstName = request.FirstName;
             user.LastName = request.LastName;
             user.Email = request.Email;
+            user.IsAdmin = request.IsAdmin;
             user.PhoneNumber = request.PhoneNumber;
             user.Address = request.Address;
 
             if (!string.IsNullOrWhiteSpace(request.Password))
             {
-                user.PasswordHash = PasswordHelper.HashPassword(request.Password, request.Email);
+                user.PasswordHash = PasswordHelper.Hash(request.Password);
             }
             await _dbContext.SaveChangesAsync(cancellationToken);
             return result;

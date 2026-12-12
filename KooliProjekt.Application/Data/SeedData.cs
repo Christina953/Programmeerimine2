@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using KooliProjekt.Application.Infrastructure.Security;
+using KooliProjekt.Application.Authentication;
 
 namespace KooliProjekt.Application.Data
 {
@@ -167,7 +167,7 @@ namespace KooliProjekt.Application.Data
                     Email = email,
                     Address = $"{address.Street} {Rnd.Next(1, 120)}-{Rnd.Next(1, 60)}, {address.City}",
                     PhoneNumber = $"+372 5{Rnd.Next(100, 1000)} {Rnd.Next(1000, 10000)}",
-                    PasswordHash = PasswordHelper.HashPassword("Parool123!", email),
+                    PasswordHash = PasswordHelper.Hash("Parool123!"),
                     IsAdmin = isAdmin
                 });
             }
