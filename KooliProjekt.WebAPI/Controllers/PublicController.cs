@@ -79,5 +79,21 @@ namespace KooliProjekt.WebAPI.Controllers
 
             return Result(result);
         }
+
+        [HttpPost("UpdateMyProfile")]
+        public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateMyProfileCommand command)
+        {
+            var result = await _mediator.Send(command);
+
+            return Result(result);
+        }
+
+        [HttpDelete("DeleteMyAccount")]
+        public async Task<IActionResult> DeleteMyAccount()
+        {
+            var result = await _mediator.Send(new DeleteMyAccountCommand());
+
+            return Result(result);
+        }
     }
 }
