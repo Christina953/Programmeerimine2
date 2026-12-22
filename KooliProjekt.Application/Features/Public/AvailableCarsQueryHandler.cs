@@ -1,20 +1,24 @@
 ﻿using KooliProjekt.Application.Data;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Features.Public;
+using KooliProjekt.Application.Infrastructure.Files;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Linq;
 
 public class AvailableCarsQueryHandler : IRequestHandler<AvailableCarsQuery, OperationResult<PagedResult<CarDto>>>
 {
     private readonly ApplicationDbContext _dbContext;
+    private readonly IFileClient _fileClient;
 
-    public AvailableCarsQueryHandler(ApplicationDbContext dbContext)
+    public AvailableCarsQueryHandler(ApplicationDbContext dbContext, IFileClient fileClient)
     {
         _dbContext = dbContext;
+        _fileClient = fileClient;
     }
 
     public async Task<OperationResult<PagedResult<CarDto>>> Handle(AvailableCarsQuery request, CancellationToken cancellationToken)
@@ -39,6 +43,12 @@ public class AvailableCarsQueryHandler : IRequestHandler<AvailableCarsQuery, Ope
                 PricePerKilometer = car.PricePerKilometer
             })
             .GetPagedAsync(request.Page, request.PageSize);
+        // Iga auto juurde tema piltide nimekiri
+        foreach (var car in result.Value.Results)
+        {
+            var fileStore = Path.Combine(FileStore.Cars, car.Id.ToString());
+            car.Photos = await _fileClient.List(fileStore);
+        }
 
         return result;
     }

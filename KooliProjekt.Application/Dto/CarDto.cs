@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 namespace KooliProjekt.Application.Dto
 {
     public class CarDto
@@ -15,5 +16,6 @@ namespace KooliProjekt.Application.Dto
 
         public decimal PricePerHour => Math.Round(PricePerMinute * 60, 2);
         public decimal PricePerKilometer { get; set; }
+        public IList<string> Photos { get; set; }
     }
 }

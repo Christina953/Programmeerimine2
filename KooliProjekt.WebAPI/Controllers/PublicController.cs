@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 using System.Threading.Tasks;
 
 namespace KooliProjekt.WebAPI.Controllers
@@ -94,6 +95,30 @@ namespace KooliProjekt.WebAPI.Controllers
             var result = await _mediator.Send(new DeleteMyAccountCommand());
 
             return Result(result);
+        }
+
+        [HttpGet("CarPhoto")]
+        public async Task<IActionResult> CarPhoto([FromQuery] CarPhotoQuery query)
+        {
+            var result = await _mediator.Send(query);
+
+            if (result.HasErrors)
+            {
+                return Result(result);
+            }
+
+            if (result.Value == null)
+            {
+                return NotFound();
+            }
+
+            var contentTypeProvider = new FileExtensionContentTypeProvider();
+            if (!contentTypeProvider.TryGetContentType(query.FileName, out var contentType))
+            {
+                contentType = "application/octet-stream";
+            }
+
+            return File(result.Value, contentType);
         }
     }
 }
