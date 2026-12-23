@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
@@ -32,10 +33,64 @@ namespace KooliProjekt.Application.Features.Public
                 return result.AddError("User not found.");
             }
 
-            result.Value = await _dbContext.Bookings
+            result.Value = PagedResult<BookingDto>.Empty(request.PageSize);
+
+            // ===== A) Garanteeritult tühi tulemus =====
+            if (request.StartFrom > request.StartTo)
+            {
+                return result;
+            }
+
+            if (request.StartFrom > DateTime.Now)
+            {
+                return result;
+            }
+
+            // ===== B) Sõel: alati ainult minu sõidud, siis filtrid =====
+            var query = _dbContext.Bookings
+                .Where(booking => booking.UserId == userId);
+
+            if (request.StartFrom.HasValue)
+            {
+                query = query.Where(booking => booking.StartTime >= request.StartFrom.Value);
+            }
+
+            if (request.StartTo.HasValue)
+            {
+                var startTo = request.StartTo.Value.AddDays(1);
+                query = query.Where(booking => booking.StartTime < startTo);
+            }
+
+            if (request.IsActive.HasValue)
+            {
+                if (request.IsActive.Value)
+                {
+                    query = query.Where(booking => booking.EndTime == null);
+                }
+                else
+                {
+                    query = query.Where(booking => booking.EndTime != null);
+                }
+            }
+
+            if (request.IsPaid.HasValue)
+            {
+                if (request.IsPaid.Value)
+                {
+                    query = query.Where(booking => _dbContext.Invoices
+                        .Any(invoice => invoice.PaidAt != null && invoice.InvoiceLines.Any(line => line.BookingId == booking.Id)));
+                }
+                else
+                {
+                    query = query.Where(booking => !_dbContext.Invoices
+                        .Any(invoice => invoice.PaidAt != null && invoice.InvoiceLines.Any(line => line.BookingId == booking.Id)));
+                }
+            }
+
+            // ===== C) Järjesta, vali väljad, lehekülgedeks =====
+            result.Value = await query
                 .AsNoTracking()
                 .Include(booking => booking.Car)
-                .Where(booking => booking.UserId == userId)            // ← ainult minu sõidud
                 .OrderByDescending(booking => booking.StartTime)
                 .Select(booking => new BookingDto
                 {
@@ -48,7 +103,6 @@ namespace KooliProjekt.Application.Features.Public
                     EndTime = booking.EndTime,
                     StartKilometers = booking.StartKilometers,
                     EndKilometers = booking.EndKilometers,
-                    // Arve, mille ridade hulgas on see sõit
                     TotalAmount = _dbContext.Invoices
                         .Where(invoice => invoice.InvoiceLines.Any(line => line.BookingId == booking.Id))
                         .Select(invoice => (decimal?)invoice.GrandTotal)

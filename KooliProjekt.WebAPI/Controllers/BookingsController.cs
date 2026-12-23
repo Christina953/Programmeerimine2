@@ -20,13 +20,8 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpGet("List")]
-        public async Task<IActionResult> List(int page, int pageSize)
+        public async Task<IActionResult> List([FromQuery] ListBookingsQuery query)
         {
-            var query = new ListBookingsQuery
-            { 
-            Page = page,
-            PageSize = pageSize
-            };
             var result = await _mediator.Send(query);
 
             return Result(result);

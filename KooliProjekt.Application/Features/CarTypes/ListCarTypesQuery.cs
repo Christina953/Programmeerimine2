@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using KooliProjekt.Application.Data;
-using KooliProjekt.Application.Dto;
+﻿using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
@@ -9,7 +7,14 @@ namespace KooliProjekt.Application.Features.CarTypes
 {
     public class ListCarTypesQuery : IRequest<OperationResult<PagedResult<CarTypeDto>>>
     {
-        public int Page { get; set; }
-        public int PageSize { get; set; }
+        public int Page { get; set; } = 1;
+        public int PageSize { get; set; } = 10;
+
+        // --- Fikseeritud väärtus ---
+        public string Name { get; set; }
+
+        // --- Erijuhtum ---
+        public bool? HasCars { get; set; }
+        public bool? HasAvailableCars { get; set; }
     }
 }

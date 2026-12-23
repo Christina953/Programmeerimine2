@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
@@ -22,7 +23,86 @@ namespace KooliProjekt.Application.Features.Bookings
         public async Task<OperationResult<PagedResult<BookingDto>>> Handle(ListBookingsQuery request, CancellationToken cancellationToken)
         {
             var result = new OperationResult<PagedResult<BookingDto>>();
-            result.Value = await _dbContext.Bookings
+            result.Value = PagedResult<BookingDto>.Empty(request.PageSize);
+
+            // ===== A) Garanteeritult tühi tulemus =====
+            if (request.UserId <= 0 || request.CarId <= 0)
+            {
+                return result;
+            }
+
+            if (request.StartFrom > request.StartTo)
+            {
+                return result;
+            }
+
+            if (request.StartFrom > DateTime.Now)
+            {
+                return result;
+            }
+
+            // ===== B) Sõel =====
+            var query = _dbContext.Bookings.AsQueryable();
+
+            // Fikseeritud väärtused
+            if (request.UserId.HasValue)
+            {
+                query = query.Where(booking => booking.UserId == request.UserId.Value);
+            }
+
+            if (request.CarId.HasValue)
+            {
+                query = query.Where(booking => booking.CarId == request.CarId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.CarRegNumber))
+            {
+                var regNumber = request.CarRegNumber.Trim();
+                query = query.Where(booking => booking.Car.RegNumber.Contains(regNumber));
+            }
+
+            // Vahemik
+            if (request.StartFrom.HasValue)
+            {
+                query = query.Where(booking => booking.StartTime >= request.StartFrom.Value);
+            }
+
+            if (request.StartTo.HasValue)
+            {
+                var startTo = request.StartTo.Value.AddDays(1);
+                query = query.Where(booking => booking.StartTime < startTo);
+            }
+
+            // Erijuhtum: käimas või lõpetatud
+            if (request.IsActive.HasValue)
+            {
+                if (request.IsActive.Value)
+                {
+                    query = query.Where(booking => booking.EndTime == null);
+                }
+                else
+                {
+                    query = query.Where(booking => booking.EndTime != null);
+                }
+            }
+
+            // Erijuhtum: makstud või mitte
+            if (request.IsPaid.HasValue)
+            {
+                if (request.IsPaid.Value)
+                {
+                    query = query.Where(booking => _dbContext.Invoices
+                        .Any(invoice => invoice.PaidAt != null && invoice.InvoiceLines.Any(line => line.BookingId == booking.Id)));
+                }
+                else
+                {
+                    query = query.Where(booking => !_dbContext.Invoices
+                        .Any(invoice => invoice.PaidAt != null && invoice.InvoiceLines.Any(line => line.BookingId == booking.Id)));
+                }
+            }
+
+            // ===== C) Järjesta, vali väljad, lehekülgedeks =====
+            result.Value = await query
                 .AsNoTracking()
                 .Include(booking => booking.Car)
                 .OrderByDescending(booking => booking.StartTime)
@@ -47,7 +127,7 @@ namespace KooliProjekt.Application.Features.Bookings
                         .FirstOrDefault()
                 })
                 .GetPagedAsync(request.Page, request.PageSize);
-            
+
             return result;
         }
     }

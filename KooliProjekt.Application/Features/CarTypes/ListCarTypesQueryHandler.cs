@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
@@ -23,15 +22,61 @@ namespace KooliProjekt.Application.Features.CarTypes
         public async Task<OperationResult<PagedResult<CarTypeDto>>> Handle(ListCarTypesQuery request, CancellationToken cancellationToken)
         {
             var result = new OperationResult<PagedResult<CarTypeDto>>();
-            result.Value = await _dbContext.CarTypes
-                .AsNoTracking()
-                .OrderBy(cartype => cartype.Id)
-                .Select(cartype => new CarTypeDto
+            result.Value = PagedResult<CarTypeDto>.Empty(request.PageSize);
+
+            // ===== A) Garanteeritult tühi: nimi on pikem kui lubatud (max 50) =====
+            if (request.Name != null && request.Name.Trim().Length > 50)
+            {
+                return result;
+            }
+
+            // ===== B) Sõel =====
+            var query = _dbContext.CarTypes.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(request.Name))
+            {
+                var name = request.Name.Trim();
+                query = query.Where(carType => carType.Name.Contains(name));
+            }
+
+            // Erijuhtum: kas tüübil on autosid
+            if (request.HasCars.HasValue)
+            {
+                if (request.HasCars.Value)
                 {
-                    Id = cartype.Id,
-                    Name = cartype.Name,
+                    query = query.Where(carType => _dbContext.Cars.Any(car => car.CarTypeId == carType.Id));
+                }
+                else
+                {
+                    query = query.Where(carType => !_dbContext.Cars.Any(car => car.CarTypeId == carType.Id));
+                }
+            }
+
+            // Erijuhtum: kas tüübil on praegu vabu autosid
+            if (request.HasAvailableCars.HasValue)
+            {
+                if (request.HasAvailableCars.Value)
+                {
+                    query = query.Where(carType => _dbContext.Cars.Any(car => car.CarTypeId == carType.Id
+                        && !_dbContext.Bookings.Any(booking => booking.CarId == car.Id && booking.EndTime == null)));
+                }
+                else
+                {
+                    query = query.Where(carType => !_dbContext.Cars.Any(car => car.CarTypeId == carType.Id
+                        && !_dbContext.Bookings.Any(booking => booking.CarId == car.Id && booking.EndTime == null)));
+                }
+            }
+
+            // ===== C) Järjesta, vali väljad, lehekülgedeks =====
+            result.Value = await query
+                .AsNoTracking()
+                .OrderBy(carType => carType.Id)
+                .Select(carType => new CarTypeDto
+                {
+                    Id = carType.Id,
+                    Name = carType.Name,
                 })
-            .GetPagedAsync(request.Page, request.PageSize);
+                .GetPagedAsync(request.Page, request.PageSize);
 
             return result;
         }
