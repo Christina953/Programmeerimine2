@@ -5,7 +5,7 @@ using MediatR;
 
 namespace KooliProjekt.Application.Features.Users
 {
-    public class GetUserQuery : IRequest<OperationResult<UserDto>>
+    public class GetUserQuery : IRequest<OperationResult<UserAdminDto>>
     {
         public int Id { get; set; }
     }

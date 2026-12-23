@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Bookings
 {
-    internal class ListBookingsQueryHandler : IRequestHandler<ListBookingsQuery, OperationResult<PagedResult<BookingDto>>>
+    internal class ListBookingsQueryHandler : IRequestHandler<ListBookingsQuery, OperationResult<PagedResult<BookingAdminDto>>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -20,10 +20,10 @@ namespace KooliProjekt.Application.Features.Bookings
             _dbContext = dbContext;
         }
 
-        public async Task<OperationResult<PagedResult<BookingDto>>> Handle(ListBookingsQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<PagedResult<BookingAdminDto>>> Handle(ListBookingsQuery request, CancellationToken cancellationToken)
         {
-            var result = new OperationResult<PagedResult<BookingDto>>();
-            result.Value = PagedResult<BookingDto>.Empty(request.PageSize);
+            var result = new OperationResult<PagedResult<BookingAdminDto>>();
+            result.Value = PagedResult<BookingAdminDto>.Empty(request.PageSize);
 
             // ===== A) Garanteeritult tühi tulemus =====
             if (request.UserId <= 0 || request.CarId <= 0)
@@ -106,7 +106,7 @@ namespace KooliProjekt.Application.Features.Bookings
                 .AsNoTracking()
                 .Include(booking => booking.Car)
                 .OrderByDescending(booking => booking.StartTime)
-                .Select(booking => new BookingDto
+                .Select(booking => new BookingAdminDto
                 {
                     Id = booking.Id,
                     CarId = booking.CarId,
@@ -124,7 +124,10 @@ namespace KooliProjekt.Application.Features.Bookings
                     PaidAt = _dbContext.Invoices
                         .Where(invoice => invoice.InvoiceLines.Any(line => line.BookingId == booking.Id))
                         .Select(invoice => invoice.PaidAt)
-                        .FirstOrDefault()
+                        .FirstOrDefault(),
+                    UserId = booking.UserId,
+                    UserFullName = booking.User.FirstName + " " + booking.User.LastName,
+                    UserPhoneNumber = booking.User.PhoneNumber
                 })
                 .GetPagedAsync(request.Page, request.PageSize);
 

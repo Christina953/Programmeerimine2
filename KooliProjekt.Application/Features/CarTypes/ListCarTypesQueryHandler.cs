@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.CarTypes
 {
-    internal class ListCarTypesQueryHandler : IRequestHandler<ListCarTypesQuery, OperationResult<PagedResult<CarTypeDto>>>
+    internal class ListCarTypesQueryHandler : IRequestHandler<ListCarTypesQuery, OperationResult<PagedResult<CarTypeAdminDto>>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -19,10 +19,10 @@ namespace KooliProjekt.Application.Features.CarTypes
             _dbContext = dbContext;
         }
 
-        public async Task<OperationResult<PagedResult<CarTypeDto>>> Handle(ListCarTypesQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<PagedResult<CarTypeAdminDto>>> Handle(ListCarTypesQuery request, CancellationToken cancellationToken)
         {
-            var result = new OperationResult<PagedResult<CarTypeDto>>();
-            result.Value = PagedResult<CarTypeDto>.Empty(request.PageSize);
+            var result = new OperationResult<PagedResult<CarTypeAdminDto>>();
+            result.Value = PagedResult<CarTypeAdminDto>.Empty(request.PageSize);
 
             // ===== A) Garanteeritult tühi: nimi on pikem kui lubatud (max 50) =====
             if (request.Name != null && request.Name.Trim().Length > 50)
@@ -71,10 +71,13 @@ namespace KooliProjekt.Application.Features.CarTypes
             result.Value = await query
                 .AsNoTracking()
                 .OrderBy(carType => carType.Id)
-                .Select(carType => new CarTypeDto
+                .Select(carType => new CarTypeAdminDto
                 {
                     Id = carType.Id,
                     Name = carType.Name,
+                    CarCount = _dbContext.Cars.Count(car => car.CarTypeId == carType.Id),
+                    AvailableCarCount = _dbContext.Cars.Count(car => car.CarTypeId == carType.Id
+                        && !_dbContext.Bookings.Any(booking => booking.CarId == car.Id && booking.EndTime == null))
                 })
                 .GetPagedAsync(request.Page, request.PageSize);
 

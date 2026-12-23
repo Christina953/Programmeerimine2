@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Cars
 {
-    public class ListCarsQueryHandler : IRequestHandler<ListCarsQuery, OperationResult<PagedResult<CarDto>>>
+    public class ListCarsQueryHandler : IRequestHandler<ListCarsQuery, OperationResult<PagedResult<CarAdminDto>>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -20,10 +20,10 @@ namespace KooliProjekt.Application.Features.Cars
             _dbContext = dbContext;
         }
 
-        public async Task<OperationResult<PagedResult<CarDto>>> Handle(ListCarsQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<PagedResult<CarAdminDto>>> Handle(ListCarsQuery request, CancellationToken cancellationToken)
         {
-            var result = new OperationResult<PagedResult<CarDto>>();
-            result.Value = PagedResult<CarDto>.Empty(request.PageSize);
+            var result = new OperationResult<PagedResult<CarAdminDto>>();
+            result.Value = PagedResult<CarAdminDto>.Empty(request.PageSize);
 
             // ===== A) Garanteeritult tühi tulemus: ära mine lattu =====
             if (request.CarTypeId <= 0)
@@ -127,7 +127,7 @@ namespace KooliProjekt.Application.Features.Cars
             result.Value = await query
                 .AsNoTracking()
                 .OrderBy(car => car.Id)
-                .Select(car => new CarDto
+                .Select(car => new CarAdminDto
                 {
                     Id = car.Id,
                     Brand = car.Brand,
@@ -138,7 +138,13 @@ namespace KooliProjekt.Application.Features.Cars
                     Transmission = car.Transmission,
                     Seats = car.Seats,
                     PricePerMinute = car.PricePerMinute,
-                    PricePerKilometer = car.PricePerKilometer
+                    PricePerKilometer = car.PricePerKilometer,
+                    RegNumber = car.RegNumber,
+                    CarTypeName = _dbContext.CarTypes
+                        .Where(carType => carType.Id == car.CarTypeId)
+                        .Select(carType => carType.Name)
+                        .FirstOrDefault(),
+                    IsAvailable = !_dbContext.Bookings.Any(booking => booking.CarId == car.Id && booking.EndTime == null)
                 })
                 .GetPagedAsync(request.Page, request.PageSize);
 

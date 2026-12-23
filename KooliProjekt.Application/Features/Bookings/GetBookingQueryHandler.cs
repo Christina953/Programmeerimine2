@@ -9,7 +9,7 @@ using System.Linq;
 
 namespace KooliProjekt.Application.Features.Bookings
 {
-    public class GetBookingQueryHandler : IRequestHandler<GetBookingQuery, OperationResult<BookingDto>>
+    public class GetBookingQueryHandler : IRequestHandler<GetBookingQuery, OperationResult<BookingAdminDto>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -18,14 +18,14 @@ namespace KooliProjekt.Application.Features.Bookings
             _dbContext = dbContext;
         }
 
-        public async Task<OperationResult<BookingDto>> Handle(GetBookingQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<BookingAdminDto>> Handle(GetBookingQuery request, CancellationToken cancellationToken)
         {
-            var result = new OperationResult<BookingDto>();
+            var result = new OperationResult<BookingAdminDto>();
             result.Value = await _dbContext.Bookings
                 .AsNoTracking()
                 .Include(booking => booking.Car)
                 .Where(booking => booking.Id == request.Id)
-                .Select(booking => new BookingDto
+                .Select(booking => new BookingAdminDto
                 {
                     Id = booking.Id,
                     CarId = booking.CarId,
@@ -43,7 +43,10 @@ namespace KooliProjekt.Application.Features.Bookings
                     PaidAt = _dbContext.Invoices
                         .Where(invoice => invoice.InvoiceLines.Any(line => line.BookingId == booking.Id))
                         .Select(invoice => invoice.PaidAt)
-                        .FirstOrDefault()
+                        .FirstOrDefault(),
+                    UserId = booking.UserId,
+                    UserFullName = booking.User.FirstName + " " + booking.User.LastName,
+                    UserPhoneNumber = booking.User.PhoneNumber
                 })           
                 .FirstOrDefaultAsync(cancellationToken);
 

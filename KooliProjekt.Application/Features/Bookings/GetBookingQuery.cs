@@ -5,7 +5,7 @@ using MediatR;
 
 namespace KooliProjekt.Application.Features.Bookings
 {
-    public class GetBookingQuery : IRequest<OperationResult<BookingDto>>
+    public class GetBookingQuery : IRequest<OperationResult<BookingAdminDto>>
     {
         public int Id { get; set; }
     }

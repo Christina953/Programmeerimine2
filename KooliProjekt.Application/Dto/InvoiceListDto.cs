@@ -11,6 +11,10 @@ namespace KooliProjekt.Application.Dto
         public decimal GrandTotal { get; set; }
         public DateTime? PaidAt { get; set; }
         public bool IsPaid => PaidAt != null;
+        public int UserId { get; set; }
+        public string CustomerFullName { get; set; }
+        public DateTime DueDate { get; set; }
+        public bool IsOverdue => PaidAt == null && DueDate < DateTime.Today;
 
     }
 }

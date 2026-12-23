@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Users
 {
-    public class GetUserQueryHandler : IRequestHandler<GetUserQuery, OperationResult<UserDto>>
+    public class GetUserQueryHandler : IRequestHandler<GetUserQuery, OperationResult<UserAdminDto>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -18,13 +18,13 @@ namespace KooliProjekt.Application.Features.Users
             _dbContext = dbContext;
         }
 
-        public async Task<OperationResult<UserDto>> Handle(GetUserQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<UserAdminDto>> Handle(GetUserQuery request, CancellationToken cancellationToken)
         {
-            var result = new OperationResult<UserDto>();
+            var result = new OperationResult<UserAdminDto>();
             result.Value = await _dbContext.Users
                 .AsNoTracking()
                 .Where(user => user.Id == request.Id)
-                .Select(user => new UserDto
+                .Select(user => new UserAdminDto
                 {
                     Id = user.Id,
                     FirstName = user.FirstName,
@@ -32,6 +32,12 @@ namespace KooliProjekt.Application.Features.Users
                     Email = user.Email,
                     Address = user.Address,
                     PhoneNumber = user.PhoneNumber,
+                    IsAdmin = user.IsAdmin,
+                    HasActiveRental = _dbContext.Bookings
+                        .Any(booking => booking.UserId == user.Id && booking.EndTime == null),
+                    UnpaidAmount = _dbContext.Invoices
+                        .Where(invoice => invoice.UserId == user.Id && invoice.PaidAt == null)
+                        .Sum(invoice => (decimal?)invoice.GrandTotal) ?? 0
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 

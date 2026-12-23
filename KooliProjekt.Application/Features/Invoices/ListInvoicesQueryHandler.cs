@@ -129,6 +129,9 @@ namespace KooliProjekt.Application.Features.Invoices
                     InvoiceDate = invoice.InvoiceDate,
                     GrandTotal = invoice.GrandTotal,
                     PaidAt = invoice.PaidAt,
+                    UserId = invoice.UserId,
+                    CustomerFullName = invoice.User.FirstName + " " + invoice.User.LastName,
+                    DueDate = invoice.DueDate
                 })
                 .GetPagedAsync(request.Page, request.PageSize);
 

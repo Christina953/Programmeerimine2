@@ -5,7 +5,7 @@ using MediatR;
 
 namespace KooliProjekt.Application.Features.Cars
 {
-    public class GetCarQuery : IRequest<OperationResult<CarDto>>
+    public class GetCarQuery : IRequest<OperationResult<CarAdminDto>>
     {
         public int Id { get; set; }
     }

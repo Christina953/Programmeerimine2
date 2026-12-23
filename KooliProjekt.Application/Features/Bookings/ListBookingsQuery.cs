@@ -6,7 +6,7 @@ using MediatR;
 
 namespace KooliProjekt.Application.Features.Bookings
 {
-    public class ListBookingsQuery : IRequest<OperationResult<PagedResult<BookingDto>>>
+    public class ListBookingsQuery : IRequest<OperationResult<PagedResult<BookingAdminDto>>>
     {
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 10;

@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Users
 {
-    internal class ListUsersQueryHandler : IRequestHandler<ListUsersQuery, OperationResult<PagedResult<UserDto>>>
+    internal class ListUsersQueryHandler : IRequestHandler<ListUsersQuery, OperationResult<PagedResult<UserAdminDto>>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -19,10 +19,10 @@ namespace KooliProjekt.Application.Features.Users
             _dbContext = dbContext;
         }
 
-        public async Task<OperationResult<PagedResult<UserDto>>> Handle(ListUsersQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<PagedResult<UserAdminDto>>> Handle(ListUsersQuery request, CancellationToken cancellationToken)
         {
-            var result = new OperationResult<PagedResult<UserDto>>();
-            result.Value = PagedResult<UserDto>.Empty(request.PageSize);
+            var result = new OperationResult<PagedResult<UserAdminDto>>();
+            result.Value = PagedResult<UserAdminDto>.Empty(request.PageSize);
 
             // ===== A) Garanteeritult tühi tulemus =====
             // E-postis ei saa olla tühikut (validaator ei luba)
@@ -95,7 +95,7 @@ namespace KooliProjekt.Application.Features.Users
             result.Value = await query
                 .AsNoTracking()
                 .OrderBy(user => user.Id)
-                .Select(user => new UserDto
+                .Select(user => new UserAdminDto
                 {
                     Id = user.Id,
                     FirstName = user.FirstName,
@@ -103,6 +103,12 @@ namespace KooliProjekt.Application.Features.Users
                     Email = user.Email,
                     Address = user.Address,
                     PhoneNumber = user.PhoneNumber,
+                    IsAdmin = user.IsAdmin,
+                    HasActiveRental = _dbContext.Bookings
+                        .Any(booking => booking.UserId == user.Id && booking.EndTime == null),
+                    UnpaidAmount = _dbContext.Invoices
+                        .Where(invoice => invoice.UserId == user.Id && invoice.PaidAt == null)
+                        .Sum(invoice => (decimal?)invoice.GrandTotal) ?? 0
                 })
                 .GetPagedAsync(request.Page, request.PageSize);
 

@@ -5,7 +5,7 @@ using MediatR;
 
 namespace KooliProjekt.Application.Features.Users
 {
-    public class ListUsersQuery : IRequest<OperationResult<PagedResult<UserDto>>>
+    public class ListUsersQuery : IRequest<OperationResult<PagedResult<UserAdminDto>>>
     {
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 10;
